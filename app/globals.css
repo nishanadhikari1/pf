@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode for next-themes (attribute="class") */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------- */
+/* Design tokens — "terminal green" palette, tuned for both themes   */
+/* ---------------------------------------------------------------- */
+:root {
+  /* light mode — soft green-grey canvas so white panels read as distinct cards */
+  --bg: #e7eee9;
+  --bg-soft: #dde6e0;
+  --surface: #ffffff;
+  --surface-2: #eef3ef;
+  --border: #adbfb4;        /* visible card edges on light */
+  --text: #08120d;
+  --muted: #435449;
+  --accent: #08894b;        /* punchy emerald that reads on white */
+  --accent-2: #0a7048;
+  --accent-contrast: #ffffff;
+  --glow: rgba(8, 137, 75, 0.16);
+  --grid: rgba(10, 28, 20, 0.07);
+}
+
+.dark {
+  /* dark mode — near-black with a green tint */
+  --bg: #070b09;
+  --bg-soft: #0a0f0c;
+  --surface: #0e1611;
+  --surface-2: #121b15;
+  --border: #1e2c24;
+  --text: #d7e2db;
+  --muted: #7e8f85;
+  --accent: #34d399;        /* emerald-400 glow */
+  --accent-2: #10b981;
+  --accent-contrast: #04170f;
+  --glow: rgba(52, 211, 153, 0.16);
+  --grid: rgba(52, 211, 153, 0.05);
+}
+
+/* Map tokens into Tailwind's theme so utilities like bg-surface work */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-mono-jb);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Selection */
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-2);
+}
+
+/* ---------------------------------------------------------------- */
+/* Utilities                                                         */
+/* ---------------------------------------------------------------- */
+
+/* Grid background */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.text-gradient {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-ring {
+  box-shadow: 0 0 0 1px var(--border), 0 20px 60px -20px var(--glow);
+}
+
+.accent-glow {
+  text-shadow: 0 0 24px var(--glow);
+}
+
+/* Blinking terminal caret */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret {
+  display: inline-block;
+  width: 0.6ch;
+  background: var(--accent);
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Slow float for ambient orbs */
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-18px) translateX(8px); }
+}
+.animate-float { animation: float 9s ease-in-out infinite; }
+
+/* Marquee for skills ticker */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* flowing connector lines between bubbles */
+@keyframes flowdash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow-dash {
+  stroke-dasharray: 2 5;
+  animation: flowdash 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Terminal Window Styles */
+.terminal-window {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+}
+
+.dark .terminal-window {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.terminal-buttons .btn {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+
+.terminal-buttons .close { background: #ff5f57; }
+.terminal-buttons .minimize { background: #ffbd2e; }
+.terminal-buttons .maximize { background: #28ca42; }
+
+.terminal-title {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  flex: 1;
+}
+
+.terminal-body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono), monospace;
+}
+
+.terminal-body pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* Scanline overlay for terminal aesthetic */
+.terminal-window::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+.dark .terminal-window::before {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.015) 2px,
+    rgba(255, 255, 255, 0.015) 4px
+  );
+}
+
+/* CRT-style flicker animation */
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.98; }
+}
+
+.terminal-window {
+  animation: crt-flicker 4s ease-in-out infinite;
+}
+
+/* Boot progress bar */
+@keyframes progress-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Matrix rain style characters (optional decorative) */
+@keyframes matrix-rain {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* Glitch effect for headers */
+@keyframes glitch {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+}
+
+.glitch:hover {
+  animation: glitch 0.3s ease-in-out;
+}
+
+/* ---------------------------------------------------------------- */
+/* 3D scene utilities                                                */
+/* ---------------------------------------------------------------- */
+.scene {
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+}
+.d3 { transform-style: preserve-3d; }
+.flat-back { backface-visibility: hidden; }
+
+/* Spinning wireframe cube (faces positioned inline in JSX) */
+.cube {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: cube-spin 16s linear infinite;
+}
+.cube__face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 14px var(--glow), inset 0 0 14px var(--glow);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+@keyframes cube-spin {
+  from { transform: rotateX(-22deg) rotateY(0deg) rotateZ(0deg); }
+  to   { transform: rotateX(-22deg) rotateY(360deg) rotateZ(0deg); }
+}
+
+/* Orbital rings (energy core behind the main terminal) */
+@keyframes orbit {
+  to { transform: rotateZ(360deg); }
+}
+
+/* ---------------------------------------------------------------- */
+/* Light-mode legibility: near-solid panels + real shadow so the     */
+/* translucent terminal cards don't wash into the pale background.    */
+/* ---------------------------------------------------------------- */
+:root:not(.dark) .bg-surface\/70 {
+  background-color: color-mix(in oklab, var(--surface) 93%, transparent);
+}
+:root:not(.dark) .bg-surface\/80 {
+  background-color: color-mix(in oklab, var(--surface) 96%, transparent);
+}
+:root:not(.dark) .bg-surface\/60 {
+  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
+}
+:root:not(.dark) .glow-ring {
+  box-shadow: 0 0 0 1px var(--border), 0 16px 36px -14px rgba(10, 28, 20, 0.22);
+}
+
+/* Neon glow text */
+.neon {
+  text-shadow: 0 0 6px var(--glow), 0 0 16px var(--glow);
+}
+
+/* Holographic scanline sweep on a relatively-positioned container */
+@keyframes holo-sweep {
+  0%   { transform: translateY(-140%); }
+  100% { transform: translateY(140%); }
+}
+.holo { position: relative; overflow: hidden; }
+.holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent
+  );
+  animation: holo-sweep 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Warp-out used when the loader hands off to the site */
+@keyframes warp-out {
+  to { transform: scale(2.6); filter: blur(16px); opacity: 0; }
+}
+
+/* subtle 3D depth-float, alternating */
+@keyframes depth-float {
+  0%, 100% { transform: translateZ(0) translateY(0); }
+  50%      { transform: translateZ(30px) translateY(-10px); }
+}

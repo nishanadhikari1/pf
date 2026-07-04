@@ -1,0 +1,69 @@
+import { Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+import { Providers } from "./providers";
+import { personal } from "@/lib/data";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono-jb",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: personal.name,
+  description: personal.tagline,
+  keywords: [
+    personal.name,
+    "Software Engineer",
+    "Machine Learning",
+    "Network Security",
+    "C",
+    "C++",
+    "Python",
+    "React",
+    "Next.js",
+  ],
+  authors: [{ name: personal.name }],
+  icons: {
+    icon: "/me-round.svg",
+    shortcut: "/me-round.svg",
+    apple: "/me.jpeg",
+  },
+  openGraph: {
+    title: personal.name,
+    description: personal.tagline,
+    type: "website",
+    images: [{ url: "/me.jpeg", width: 400, height: 400, alt: personal.name }],
+  },
+  twitter: {
+    card: "summary",
+    title: personal.name,
+    description: personal.tagline,
+    images: ["/me.jpeg"],
+  },
+};
+
+export const viewport = {
+  themeColor: "#070b09",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
+    >
+      <body className="min-h-full flex flex-col bg-bg text-text">
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
