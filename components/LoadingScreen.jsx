@@ -66,16 +66,16 @@ export default function LoadingScreen({ onComplete }) {
     };
 
     const run = () =>
-      typeCmd("./boot.sh --3d", () =>
+      typeCmd("./boot.sh --mystic", () =>
         stream(
           [
             { t: "initializing render core…", c: "sys" },
-            { t: "[ok] geometry buffers mapped", c: "ok" },
-            { t: "[ok] projection matrix armed", c: "ok" },
-            { t: "[ok] intrusion sensors online", c: "ok" },
+            { t: "[ok] Initializing.......", c: "ok" },
+            { t: "[ok] Loading Assets......", c: "ok" },
+            { t: "[ok] Almost there........", c: "ok" },
           ],
           () =>
-            typeCmd("reactor --charge", () => {
+            typeCmd("Launching.....", () => {
               setCharge(0);
               let p = 0;
               const burn = () => {
