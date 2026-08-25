@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sections } from "@/lib/data";
 import ThemeToggle from "./ThemeToggle";
 
-export default function SiteHeader({ onOpenPalette }) {
+export default function SiteHeader({ sections, onOpenPalette }) {
   const [active, setActive] = useState(null);
   const [condensed, setCondensed] = useState(false);
 
@@ -34,7 +33,7 @@ export default function SiteHeader({ onOpenPalette }) {
 
     targets.forEach((t) => observer.observe(t));
     return () => observer.disconnect();
-  }, []);
+  }, [sections]);
 
   return (
     <header

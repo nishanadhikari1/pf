@@ -1,11 +1,10 @@
-import { skillGroups } from "@/lib/data";
 import { skillIcons, fallbackIcon } from "@/lib/skillIcons";
 import Reveal from "./Reveal";
 
-export default function Skills() {
+export default function Skills({ groups }) {
   return (
     <div className="space-y-9">
-      {skillGroups.map((group, gi) => (
+      {groups.map((group, gi) => (
         <Reveal
           key={group.title}
           delay={gi * 60}

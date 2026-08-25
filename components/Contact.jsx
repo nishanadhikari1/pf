@@ -1,29 +1,28 @@
 import { ArrowUpRight, Mail } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { CiLinkedin } from "react-icons/ci";
-import { personal } from "@/lib/data";
 import Reveal from "./Reveal";
 
-export default function Contact() {
+export default function Contact({ profile }) {
   const channels = [
     {
       key: "email",
-      value: personal.email,
-      href: `mailto:${personal.email}`,
+      value: profile.email,
+      href: `mailto:${profile.email}`,
       Icon: Mail,
       external: false,
     },
     {
       key: "github",
-      value: personal.socials.github.replace(/^https?:\/\/(www\.)?/, ""),
-      href: personal.socials.github,
+      value: profile.socials.github.replace(/^https?:\/\/(www\.)?/, ""),
+      href: profile.socials.github,
       Icon: SiGithub,
       external: true,
     },
     {
       key: "linkedin",
-      value: personal.socials.linkedin.replace(/^https?:\/\/(www\.)?/, ""),
-      href: personal.socials.linkedin,
+      value: profile.socials.linkedin.replace(/^https?:\/\/(www\.)?/, ""),
+      href: profile.socials.linkedin,
       Icon: CiLinkedin,
       external: true,
     },
@@ -34,7 +33,7 @@ export default function Contact() {
       <Reveal className="max-w-[46ch]">
         <p className="text-[15px] leading-[1.75] text-muted sm:text-base">
           Currently{" "}
-          <span className="text-accent">{personal.status.toLowerCase()}</span>{" "}
+          <span className="text-accent">{profile.status.toLowerCase()}</span>{" "}
           and open to interesting problems — systems, ML, security, or anything
           that needs figuring out from first principles.
         </p>

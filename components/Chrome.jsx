@@ -8,7 +8,7 @@ import CommandPalette from "./CommandPalette";
  * Owns the one piece of shared client state on the page — whether the command
  * palette is open — so that app/page.js can stay a server component.
  */
-export default function Chrome() {
+export default function Chrome({ sections, projects, profile }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -26,8 +26,14 @@ export default function Chrome() {
 
   return (
     <>
-      <SiteHeader onOpenPalette={() => setPaletteOpen(true)} />
-      <CommandPalette open={paletteOpen} onClose={close} />
+      <SiteHeader sections={sections} onOpenPalette={() => setPaletteOpen(true)} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={close}
+        sections={sections}
+        projects={projects}
+        profile={profile}
+      />
     </>
   );
 }

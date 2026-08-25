@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { CiLinkedin } from "react-icons/ci";
-import { personal, heroScript, stats, focus } from "@/lib/data";
 
 const TYPE_MS = 42;
 const AFTER_CMD_MS = 260;
@@ -15,16 +14,16 @@ const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Types `heroScript` out once, then stops.
+ * Types `script` out once, then stops.
  *
  * Initial state is the *finished* state, so the server sends every line as real
  * text (good for crawlers, and correct without JS). Rewinding happens in a
  * layout effect — before the browser paints — so there is no flash of the
  * completed script.
  */
-function useTypedScript() {
+function useTypedScript(script) {
   const [state, setState] = useState({
-    step: heroScript.length,
+    step: script.length,
     typed: "",
     done: true,
   });
@@ -47,11 +46,11 @@ function useTypedScript() {
     };
 
     const runStep = (i) => {
-      if (i >= heroScript.length) {
-        setState({ step: heroScript.length, typed: "", done: true });
+      if (i >= script.length) {
+        setState({ step: script.length, typed: "", done: true });
         return;
       }
-      const { cmd } = heroScript[i];
+      const { cmd } = script[i];
       let n = 0;
       const tick = () => {
         n += 1;
@@ -75,7 +74,7 @@ function useTypedScript() {
       alive = false;
       timers.forEach(clearTimeout);
     };
-  }, []);
+  }, [script]);
 
   return state;
 }
@@ -111,8 +110,17 @@ function Line({ cmd, out, headline = false }) {
   );
 }
 
-export default function Hero() {
-  const { step, typed, done } = useTypedScript();
+export default function Hero({ profile, stats }) {
+  const script = useMemo(
+    () => [
+      { cmd: "whoami", out: `${profile.name} · ${profile.role}` },
+      { cmd: "cat tagline", out: profile.tagline },
+      { cmd: "echo $STACK", out: (profile.stack || []).join(" · ") },
+    ],
+    [profile]
+  );
+
+  const { step, typed, done } = useTypedScript(script);
 
   return (
     <div className="py-14 sm:py-20">
@@ -129,7 +137,7 @@ export default function Hero() {
         </div>
 
         <div className="space-y-3.5 px-4 py-5 font-mono text-[13px] leading-relaxed sm:px-6 sm:py-7 sm:text-sm">
-          {heroScript.slice(0, step).map((l, i) => (
+          {script.slice(0, step).map((l, i) => (
             <Line key={l.cmd} cmd={l.cmd} out={l.out} headline={i === 0} />
           ))}
 
@@ -148,7 +156,7 @@ export default function Hero() {
         style={{ animationDelay: "180ms" }}
       >
         <a
-          href={personal.resumeUrl}
+          href={profile.resumeUrl}
           target="_blank"
           rel="noreferrer noopener"
           className="inline-flex items-center gap-2 rounded-md bg-accent px-3.5 py-2 font-mono text-xs text-accent-contrast transition-opacity hover:opacity-90"
@@ -157,14 +165,14 @@ export default function Hero() {
           Résumé
         </a>
         <a
-          href={`mailto:${personal.email}`}
+          href={`mailto:${profile.email}`}
           className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 font-mono text-xs text-text transition-colors hover:border-border-strong hover:text-accent"
         >
           <Mail size={13} aria-hidden="true" />
           Email
         </a>
         <a
-          href={personal.socials.github}
+          href={profile.socials.github}
           target="_blank"
           rel="noreferrer noopener"
           className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 font-mono text-xs text-text transition-colors hover:border-border-strong hover:text-accent"
@@ -174,7 +182,7 @@ export default function Hero() {
           <ArrowUpRight size={11} aria-hidden="true" className="text-muted" />
         </a>
         <a
-          href={personal.socials.linkedin}
+          href={profile.socials.linkedin}
           target="_blank"
           rel="noreferrer noopener"
           className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 font-mono text-xs text-text transition-colors hover:border-border-strong hover:text-accent"
@@ -185,29 +193,36 @@ export default function Hero() {
         </a>
       </div>
 
-      <dl
-        className="line-in mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border"
-        style={{ animationDelay: "280ms" }}
-      >
-        {stats.map((s) => (
-          <div key={s.label} className="bg-surface px-3 py-4 text-center sm:px-4">
-            <dd className="font-mono text-xl tabular-nums text-text sm:text-2xl">
-              {s.value}
-            </dd>
-            <dt className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {s.label}
-            </dt>
-          </div>
-        ))}
-      </dl>
+      {stats?.length > 0 && (
+        <dl
+          className="line-in mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border"
+          style={{ animationDelay: "280ms" }}
+        >
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="bg-surface px-3 py-4 text-center sm:px-4"
+            >
+              <dd className="font-mono text-xl tabular-nums text-text sm:text-2xl">
+                {s.value}
+              </dd>
+              <dt className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                {s.label}
+              </dt>
+            </div>
+          ))}
+        </dl>
+      )}
 
-      <p
-        className="line-in mt-4 font-mono text-[11px] text-muted"
-        style={{ animationDelay: "340ms" }}
-      >
-        <span className="text-accent">{"// "}</span>
-        focus — {focus.join(" · ")}
-      </p>
+      {profile.focus?.length > 0 && (
+        <p
+          className="line-in mt-4 font-mono text-[11px] text-muted"
+          style={{ animationDelay: "340ms" }}
+        >
+          <span className="text-accent">{"// "}</span>
+          focus — {profile.focus.join(" · ")}
+        </p>
+      )}
     </div>
   );
 }

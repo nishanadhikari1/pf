@@ -1,13 +1,12 @@
 import { MapPin, Compass } from "lucide-react";
-import { personal } from "@/lib/data";
 import Reveal from "./Reveal";
 
-export default function About() {
+export default function About({ profile }) {
   // The last paragraph is pulled out into a callout; any earlier ones render as
   // plain prose. Written against the array length so editing `about` down to a
   // single paragraph cannot leave an empty callout behind.
-  const paragraphs = personal.about.slice(0, -1);
-  const closing = personal.about.at(-1);
+  const paragraphs = profile.about.slice(0, -1);
+  const closing = profile.about.at(-1);
 
   return (
     <div className="grid gap-10 md:grid-cols-[1fr_auto] md:gap-14">
@@ -44,7 +43,7 @@ export default function About() {
           </dt>
           <dd className="mt-1.5 flex items-center gap-1.5 text-text">
             <MapPin size={12} aria-hidden="true" className="text-accent" />
-            {personal.location}
+            {profile.location}
           </dd>
         </div>
         <div>
@@ -56,14 +55,14 @@ export default function About() {
               aria-hidden="true"
               className="inline-block size-1.5 rounded-full bg-accent"
             />
-            {personal.status}
+            {profile.status}
           </dd>
         </div>
         <div>
           <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
             Role
           </dt>
-          <dd className="mt-1.5 text-text">{personal.role}</dd>
+          <dd className="mt-1.5 text-text">{profile.role}</dd>
         </div>
       </Reveal>
     </div>

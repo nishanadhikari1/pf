@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { CiLinkedin } from "react-icons/ci";
-import { personal, projects, sections } from "@/lib/data";
 
 const goto = (id) => () => {
   // Assigning the hash lets the browser handle scrolling, so `scroll-mt-*` and
@@ -20,86 +19,106 @@ const goto = (id) => () => {
   window.location.hash = id;
 };
 const openUrl = (url) => () => window.open(url, "_blank", "noopener");
+const bareUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, "");
 
-// Built once at module scope — nothing here depends on render state.
-const COMMANDS = [
-  ...sections.map((s) => ({
-    id: `section-${s.id}`,
-    label: s.label,
-    hint: "Jump to section",
-    group: "Navigate",
-    Icon: Hash,
-    run: goto(s.id),
-  })),
-  ...projects.map((p) => ({
-    id: `project-${p.name}`,
-    label: p.name,
-    hint: p.subtitle,
-    group: "Projects",
-    Icon: FolderOpen,
-    run: openUrl(p.href),
-  })),
-  {
-    id: "resume",
-    label: "Résumé",
-    hint: "Open in a new tab",
-    group: "Links",
-    Icon: FileText,
-    run: openUrl(personal.resumeUrl),
-  },
-  {
-    id: "email",
-    label: "Email",
-    hint: personal.email,
-    group: "Links",
-    Icon: Mail,
-    run: () => {
-      window.location.href = `mailto:${personal.email}`;
+function buildCommands({ sections, projects, profile }) {
+  return [
+    ...sections.map((s) => ({
+      id: `section-${s.id}`,
+      label: s.label,
+      hint: "Jump to section",
+      group: "Navigate",
+      Icon: Hash,
+      run: goto(s.id),
+    })),
+    ...projects.map((p) => ({
+      id: `project-${p.name}`,
+      label: p.name,
+      hint: p.subtitle,
+      group: "Projects",
+      Icon: FolderOpen,
+      run: openUrl(p.href),
+    })),
+    {
+      id: "resume",
+      label: "Résumé",
+      hint: "Open in a new tab",
+      group: "Links",
+      Icon: FileText,
+      run: openUrl(profile.resumeUrl),
     },
-  },
-  {
-    id: "github",
-    label: "GitHub",
-    hint: personal.socials.github.replace(/^https?:\/\/(www\.)?/, ""),
-    group: "Links",
-    Icon: SiGithub,
-    run: openUrl(personal.socials.github),
-  },
-  {
-    id: "linkedin",
-    label: "LinkedIn",
-    hint: personal.socials.linkedin.replace(/^https?:\/\/(www\.)?/, ""),
-    group: "Links",
-    Icon: CiLinkedin,
-    run: openUrl(personal.socials.linkedin),
-  },
-];
+    {
+      id: "email",
+      label: "Email",
+      hint: profile.email,
+      group: "Links",
+      Icon: Mail,
+      run: () => {
+        window.location.href = `mailto:${profile.email}`;
+      },
+    },
+    {
+      id: "github",
+      label: "GitHub",
+      hint: bareUrl(profile.socials.github),
+      group: "Links",
+      Icon: SiGithub,
+      run: openUrl(profile.socials.github),
+    },
+    {
+      id: "linkedin",
+      label: "LinkedIn",
+      hint: bareUrl(profile.socials.linkedin),
+      group: "Links",
+      Icon: CiLinkedin,
+      run: openUrl(profile.socials.linkedin),
+    },
+  ];
+}
 
 /**
  * Mounts only while open, so query/cursor reset for free on each open instead
  * of needing an effect to clear them.
  */
-export default function CommandPalette({ open, onClose }) {
+export default function CommandPalette({
+  open,
+  onClose,
+  sections,
+  projects,
+  profile,
+}) {
   if (!open) return null;
-  return <Palette onClose={onClose} />;
+  return (
+    <Palette
+      onClose={onClose}
+      sections={sections}
+      projects={projects}
+      profile={profile}
+    />
+  );
 }
 
-function Palette({ onClose }) {
+function Palette({ onClose, sections, projects, profile }) {
   const [rawCursor, setRawCursor] = useState(0);
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
+  const commands = useMemo(
+    () => buildCommands({ sections, projects, profile }),
+    [sections, projects, profile]
+  );
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return COMMANDS;
-    return COMMANDS.filter(
+    if (!q) return commands;
+    return commands.filter(
       (c) =>
         c.label.toLowerCase().includes(q) ||
         c.hint.toLowerCase().includes(q) ||
         c.group.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, commands]);
 
   // Clamped on read rather than corrected in an effect.
   const cursor = Math.min(rawCursor, Math.max(results.length - 1, 0));

@@ -4,11 +4,16 @@ import Section from "@/components/Section";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Work from "@/components/Work";
-import Writing from "@/components/Writing";
 import Contact from "@/components/Contact";
 import SiteFooter from "@/components/SiteFooter";
+import { getSiteData } from "@/lib/content";
 
-export default function Home() {
+// Revalidate hourly; the DB and GitHub reads are cached beneath this.
+export const revalidate = 3600;
+
+export default async function Home() {
+  const { profile, skills, projects, stats, sections } = await getSiteData();
+
   return (
     <>
       <a href="#main" className="skip-link">
@@ -18,32 +23,26 @@ export default function Home() {
       <div aria-hidden="true" className="grid-backdrop" />
 
       <span id="top" />
-      <Chrome />
+      <Chrome sections={sections} projects={projects} profile={profile} />
 
       <main id="main" className="mx-auto w-full max-w-4xl px-5 sm:px-8">
-        <Hero />
+        <Hero profile={profile} stats={stats} />
 
-        <Section id="about" index={1} label="about">
-          <About />
-        </Section>
+        {sections.map((section, i) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            index={i + 1}
+            label={section.label}
+          >
+            {section.id === "about" && <About profile={profile} />}
+            {section.id === "skills" && <Skills groups={skills} />}
+            {section.id === "work" && <Work projects={projects} />}
+            {section.id === "contact" && <Contact profile={profile} />}
+          </Section>
+        ))}
 
-        <Section id="skills" index={2} label="skills">
-          <Skills />
-        </Section>
-
-        <Section id="work" index={3} label="work">
-          <Work />
-        </Section>
-
-        <Section id="writing" index={4} label="writing">
-          <Writing />
-        </Section>
-
-        <Section id="contact" index={5} label="contact">
-          <Contact />
-        </Section>
-
-        <SiteFooter />
+        <SiteFooter profile={profile} />
       </main>
     </>
   );

@@ -1,7 +1,7 @@
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
-import { personal } from "@/lib/data";
+import { getProfile } from "@/lib/content";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,42 +15,47 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
-  title: `${personal.name} — ${personal.role}`,
-  description: personal.tagline,
-  keywords: [
-    personal.name,
-    "Software Engineer",
-    "Machine Learning",
-    "Network Security",
-    "C",
-    "C++",
-    "Python",
+export async function generateMetadata() {
+  const profile = await getProfile();
+  const title = `${profile.name} — ${profile.role}`;
+  const keywords = [
+    profile.name,
+    profile.role,
+    ...(profile.focus || []),
+    ...(profile.stack || []),
     "React",
     "Next.js",
-  ],
-  authors: [{ name: personal.name }],
-  icons: {
-    icon: "/me-round.svg",
-    shortcut: "/me-round.svg",
-    apple: "/me.jpeg",
-  },
-  openGraph: {
-    title: `${personal.name} — ${personal.role}`,
-    description: personal.tagline,
-    type: "website",
-    images: [{ url: "/me.jpeg", width: 400, height: 400, alt: personal.name }],
-  },
-  twitter: {
-    card: "summary",
-    title: `${personal.name} — ${personal.role}`,
-    description: personal.tagline,
-    images: ["/me.jpeg"],
-  },
-};
+  ];
+
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+    ),
+    title,
+    description: profile.tagline,
+    keywords,
+    authors: [{ name: profile.name }],
+    icons: {
+      icon: "/me-round.svg",
+      shortcut: "/me-round.svg",
+      apple: "/me.jpeg",
+    },
+    openGraph: {
+      title,
+      description: profile.tagline,
+      type: "website",
+      images: [
+        { url: "/me.jpeg", width: 400, height: 400, alt: profile.name },
+      ],
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description: profile.tagline,
+      images: ["/me.jpeg"],
+    },
+  };
+}
 
 export const viewport = {
   themeColor: [

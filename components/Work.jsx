@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { projects } from "@/lib/data";
 import Reveal from "./Reveal";
 
 function ProjectRow({ project, index }) {
@@ -53,33 +52,20 @@ function ProjectRow({ project, index }) {
   );
 }
 
-export default function Work() {
-  const featured = projects.filter((p) => p.featured);
-  const rest = projects.filter((p) => !p.featured);
+export default function Work({ projects }) {
+  if (!projects?.length) {
+    return (
+      <p className="font-mono text-sm text-muted">
+        Projects are loading from GitHub — check back in a moment.
+      </p>
+    );
+  }
 
   return (
-    <div>
-      <ul className="border-b border-border">
-        {featured.map((p, i) => (
-          <ProjectRow key={p.name} project={p} index={i} />
-        ))}
-      </ul>
-
-      {rest.length > 0 && (
-        <>
-          <Reveal
-            as="p"
-            className="mt-10 mb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted"
-          >
-            {"// also"}
-          </Reveal>
-          <ul className="border-b border-border">
-            {rest.map((p, i) => (
-              <ProjectRow key={p.name} project={p} index={i} />
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
+    <ul className="border-b border-border">
+      {projects.map((p, i) => (
+        <ProjectRow key={p.name} project={p} index={i} />
+      ))}
+    </ul>
   );
 }
