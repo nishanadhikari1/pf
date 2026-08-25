@@ -1,3 +1,11 @@
 .next
 /node_modules
 .claude
+
+# local env files — never commit secrets (MONGODB_URI, GITHUB_TOKEN)
+.env
+.env.local
+.env*.local
+
+# vercel
+.vercel
