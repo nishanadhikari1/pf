@@ -3,29 +3,34 @@ import { personal } from "@/lib/data";
 import Reveal from "./Reveal";
 
 export default function About() {
-  const [intro, work, exploring] = personal.about;
+  // The last paragraph is pulled out into a callout; any earlier ones render as
+  // plain prose. Written against the array length so editing `about` down to a
+  // single paragraph cannot leave an empty callout behind.
+  const paragraphs = personal.about.slice(0, -1);
+  const closing = personal.about.at(-1);
 
   return (
     <div className="grid gap-10 md:grid-cols-[1fr_auto] md:gap-14">
       <div className="max-w-[62ch] space-y-5 text-[15px] leading-[1.75] text-muted sm:text-base">
-        <Reveal as="p" delay={40}>
-          {intro}
-        </Reveal>
-        <Reveal as="p" delay={90}>
-          {work}
-        </Reveal>
-        <Reveal
-          as="div"
-          delay={140}
-          className="flex gap-3 border-l-2 border-accent/40 pl-4"
-        >
-          <Compass
-            size={15}
-            aria-hidden="true"
-            className="mt-1 shrink-0 text-accent"
-          />
-          <p className="text-[14px] sm:text-[15px]">{exploring}</p>
-        </Reveal>
+        {paragraphs.map((text, i) => (
+          <Reveal as="p" key={i} delay={40 + i * 50}>
+            {text}
+          </Reveal>
+        ))}
+        {closing && (
+          <Reveal
+            as="div"
+            delay={40 + paragraphs.length * 50}
+            className="flex gap-3 border-l-2 border-accent/40 pl-4"
+          >
+            <Compass
+              size={15}
+              aria-hidden="true"
+              className="mt-1 shrink-0 text-accent"
+            />
+            <p className="text-[14px] sm:text-[15px]">{closing}</p>
+          </Reveal>
+        )}
       </div>
 
       <Reveal
