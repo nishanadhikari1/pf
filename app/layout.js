@@ -16,8 +16,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: personal.name,
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
+  title: `${personal.name} — ${personal.role}`,
   description: personal.tagline,
   keywords: [
     personal.name,
@@ -37,21 +39,24 @@ export const metadata = {
     apple: "/me.jpeg",
   },
   openGraph: {
-    title: personal.name,
+    title: `${personal.name} — ${personal.role}`,
     description: personal.tagline,
     type: "website",
     images: [{ url: "/me.jpeg", width: 400, height: 400, alt: personal.name }],
   },
   twitter: {
     card: "summary",
-    title: personal.name,
+    title: `${personal.name} — ${personal.role}`,
     description: personal.tagline,
     images: ["/me.jpeg"],
   },
 };
 
 export const viewport = {
-  themeColor: "#070b09",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a08" },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -59,9 +64,13 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-full flex flex-col bg-bg text-text">
+      <body className="bg-bg text-text">
+        <noscript>
+          {/* Scroll reveals start hidden; without JS nothing would un-hide them. */}
+          <style>{`.reveal,.line-in{opacity:1!important;transform:none!important;animation:none!important}`}</style>
+        </noscript>
         <Providers>{children}</Providers>
       </body>
     </html>
