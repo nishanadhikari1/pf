@@ -2,38 +2,48 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Monitor, Moon, Sun } from "lucide-react";
+
+const ORDER = [
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+  { value: "system", label: "System", Icon: Monitor },
+];
 
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  // The stored theme is only knowable on the client, so the first client render
+  // has to match the server's (icon-less) output before revealing the real
+  // state. This is the one place a mount flag is unavoidable.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
 
-  const isDark = theme === "dark";
+  const current = ORDER.find((t) => t.value === theme) ?? ORDER[1];
+  const Icon = current.Icon;
+
+  const cycle = () => {
+    const i = ORDER.findIndex((t) => t.value === current.value);
+    setTheme(ORDER[(i + 1) % ORDER.length].value);
+  };
 
   return (
     <button
       type="button"
-      aria-label="Toggle color theme"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative grid h-9 w-9 place-items-center rounded-lg border border-border bg-surface/60 text-accent transition-colors hover:border-accent/60 hover:bg-surface"
+      onClick={cycle}
+      aria-label={
+        mounted ? `Theme: ${current.label}. Activate to cycle.` : "Theme"
+      }
+      className="grid size-[30px] place-items-center rounded-md border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-accent"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {mounted && (
-          <motion.span
-            key={isDark ? "moon" : "sun"}
-            initial={{ y: -8, opacity: 0, rotate: -30 }}
-            animate={{ y: 0, opacity: 1, rotate: 0 }}
-            exit={{ y: 8, opacity: 0, rotate: 30 }}
-            transition={{ duration: 0.18 }}
-            className="grid place-items-center"
-          >
-            {isDark ? <Moon size={17} /> : <Sun size={17} />}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {mounted ? (
+        <Icon size={14} aria-hidden="true" />
+      ) : (
+        <span aria-hidden="true" className="size-3.5" />
+      )}
     </button>
   );
 }
