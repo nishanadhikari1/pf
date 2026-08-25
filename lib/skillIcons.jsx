@@ -19,6 +19,10 @@ import {
   SiMongodb,
   SiMysql,
   SiSqlite,
+  SiPostgresql,
+  SiRedis,
+  SiDocker,
+  SiKubernetes,
   SiScikitlearn,
   SiNumpy,
   SiMlflow,
@@ -27,7 +31,7 @@ import {
   SiExpo,
   SiAppwrite,
 } from "react-icons/si";
-import { Boxes, Radar, Workflow, Cpu } from "lucide-react";
+import { Boxes, Radar, Workflow, Cpu, Activity } from "lucide-react";
 
 export const skillIcons = {
   C: { Icon: SiC, adaptive: true },
@@ -50,6 +54,8 @@ export const skillIcons = {
   MongoDB: { Icon: SiMongodb, color: "#47A248" },
   MySQL: { Icon: SiMysql, color: "#4479A1" },
   SQLite: { Icon: SiSqlite, color: "#0F80CC" },
+  PostgreSQL: { Icon: SiPostgresql, color: "#4169E1" },
+  Redis: { Icon: SiRedis, color: "#FF4438" },
 
   XGBoost: { Icon: Boxes, color: "#22C55E" },
   "Scikit-learn": { Icon: SiScikitlearn, color: "#F7931E" },
@@ -59,6 +65,9 @@ export const skillIcons = {
   Scapy: { Icon: Radar, color: "#22C55E" },
   Linux: { Icon: SiLinux, color: "#FCC624" },
   Git: { Icon: SiGit, color: "#F05032" },
+  Docker: { Icon: SiDocker, color: "#2496ED" },
+  Kubernetes: { Icon: SiKubernetes, color: "#326CE5" },
+  eBPF: { Icon: Activity, adaptive: true },
 };
 
 // Fallback for any skill name not present above.
