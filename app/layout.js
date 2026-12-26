@@ -1,19 +1,8 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/geist";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import { Providers } from "./providers";
 import { getProfile } from "@/lib/content";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono-jb",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export async function generateMetadata() {
   const profile = await getProfile();
@@ -29,24 +18,22 @@ export async function generateMetadata() {
 
   return {
     metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
     ),
     title,
     description: profile.tagline,
     keywords,
     authors: [{ name: profile.name }],
     icons: {
-      icon: "/me-round.svg",
-      shortcut: "/me-round.svg",
+      icon: "/mark.svg",
+      shortcut: "/mark.svg",
       apple: "/me.jpeg",
     },
     openGraph: {
       title,
       description: profile.tagline,
       type: "website",
-      images: [
-        { url: "/me.jpeg", width: 400, height: 400, alt: profile.name },
-      ],
+      images: [{ url: "/me.jpeg", width: 400, height: 400, alt: profile.name }],
     },
     twitter: {
       card: "summary",
@@ -59,22 +46,17 @@ export async function generateMetadata() {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0a08" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#111318" },
   ],
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="bg-bg text-text">
+    <html lang="en" suppressHydrationWarning>
+      <body>
         <noscript>
-          {/* Scroll reveals start hidden; without JS nothing would un-hide them. */}
-          <style>{`.reveal,.line-in{opacity:1!important;transform:none!important;animation:none!important}`}</style>
+          <style>{`.interactive{display:none!important}#sections{display:flex!important;position:static!important;flex-wrap:wrap}`}</style>
         </noscript>
         <Providers>{children}</Providers>
       </body>

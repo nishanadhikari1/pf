@@ -32,9 +32,9 @@ function buildCommands({ sections, projects, profile }) {
       run: goto(s.id),
     })),
     ...projects.map((p) => ({
-      id: `project-${p.name}`,
-      label: p.name,
-      hint: p.subtitle,
+      id: `project-${p.id}`,
+      label: p.title,
+      hint: p.category,
       group: "Projects",
       Icon: FolderOpen,
       run: openUrl(p.href),
@@ -106,7 +106,7 @@ function Palette({ onClose, sections, projects, profile }) {
 
   const commands = useMemo(
     () => buildCommands({ sections, projects, profile }),
-    [sections, projects, profile]
+    [sections, projects, profile],
   );
 
   const results = useMemo(() => {
@@ -116,7 +116,7 @@ function Palette({ onClose, sections, projects, profile }) {
       (c) =>
         c.label.toLowerCase().includes(q) ||
         c.hint.toLowerCase().includes(q) ||
-        c.group.toLowerCase().includes(q)
+        c.group.toLowerCase().includes(q),
     );
   }, [query, commands]);
 
@@ -205,7 +205,11 @@ function Palette({ onClose, sections, projects, profile }) {
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-          <Search size={15} aria-hidden="true" className="shrink-0 text-muted" />
+          <Search
+            size={15}
+            aria-hidden="true"
+            className="shrink-0 text-muted"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -255,7 +259,10 @@ function Palette({ onClose, sections, projects, profile }) {
                         selected ? "bg-surface-2 text-accent" : "text-text"
                       }`}
                     >
-                      <cmd.Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                      <cmd.Icon
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0"
+                      />
                       <span className="shrink-0">{cmd.label}</span>
                       <span className="min-w-0 flex-1 truncate text-[11px] text-muted">
                         {cmd.hint}

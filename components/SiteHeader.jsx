@@ -1,90 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import { useState } from "react";
 
-export default function SiteHeader({ sections, onOpenPalette }) {
-  const [active, setActive] = useState(null);
-  const [condensed, setCondensed] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const targets = sections
-      .map((s) => document.getElementById(s.id))
-      .filter(Boolean);
-    if (!targets.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Track the entry nearest the top of the viewport that is still visible.
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-72px 0px -55% 0px", threshold: 0 }
-    );
-
-    targets.forEach((t) => observer.observe(t));
-    return () => observer.disconnect();
-  }, [sections]);
-
+export default function SiteHeader({ sections, profile }) {
+  const [open, setOpen] = useState(false);
   return (
     <header
-      className={`sticky top-0 z-50 transition-colors duration-200 ${
-        condensed
-          ? "border-b border-border bg-bg/85 backdrop-blur-md"
-          : "border-b border-transparent"
-      }`}
+      className="wrap mast"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          e.currentTarget.querySelector(".menu-toggle").focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
     >
-      <div className="mx-auto flex w-full max-w-4xl items-center gap-4 px-5 py-3 sm:px-8">
+      <a
+        className="logo"
+        href="#top"
+        aria-label={profile.name + " home"}
+        onClick={() => setOpen(false)}
+      >
+        na<span>.</span>
+      </a>
+      <button
+        className="menu-toggle interactive"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-controls="sections"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <X /> : <Menu />}
+      </button>
+      <nav id="sections" aria-label="Main" data-open={open}>
+        {sections.map((s) => (
+          <a key={s.id} href={"#" + s.id} onClick={() => setOpen(false)}>
+            {s.label}
+          </a>
+        ))}
+      </nav>
+      <div className="tools">
         <a
-          href="#top"
-          className="font-mono text-[13px] text-text transition-colors hover:text-accent"
+          href={profile.resumeUrl}
+          className="out"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          nishan<span className="text-accent">@</span>dev
+          Résumé <ArrowUpRight size={16} />
         </a>
-
-        <nav aria-label="Sections" className="ml-auto hidden sm:block">
-          <ul className="flex items-center gap-1">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  aria-current={active === s.id ? "true" : undefined}
-                  className={`rounded px-2 py-1 font-mono text-xs transition-colors ${
-                    active === s.id
-                      ? "text-accent"
-                      : "text-muted hover:text-text"
-                  }`}
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1.5 sm:ml-2">
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            aria-label="Open command palette"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-border-strong hover:text-text"
-          >
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="kbd border-none bg-transparent p-0 text-inherit">
-              ⌘K
-            </kbd>
-          </button>
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
     </header>
   );

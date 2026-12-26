@@ -12,6 +12,13 @@ export default function Chrome({ sections, projects, profile }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries)
+        entry.target.classList.toggle("paused", !entry.isIntersecting);
+    });
+    document
+      .querySelectorAll(".art, .simulation")
+      .forEach((el) => observer.observe(el));
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -19,14 +26,17 @@ export default function Chrome({ sections, projects, profile }) {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const close = useCallback(() => setPaletteOpen(false), []);
 
   return (
     <>
-      <SiteHeader sections={sections} onOpenPalette={() => setPaletteOpen(true)} />
+      <SiteHeader sections={sections} profile={profile} />
       <CommandPalette
         open={paletteOpen}
         onClose={close}

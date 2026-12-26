@@ -1,49 +1,54 @@
 import Chrome from "@/components/Chrome";
 import Hero from "@/components/Hero";
-import Section from "@/components/Section";
-import About from "@/components/About";
-import Skills from "@/components/Skills";
 import Work from "@/components/Work";
 import Contact from "@/components/Contact";
-import SiteFooter from "@/components/SiteFooter";
-import { getSiteData } from "@/lib/content";
+import { getPortfolio } from "@/lib/content";
 
-// Revalidate hourly; the DB and GitHub reads are cached beneath this.
 export const revalidate = 3600;
 
-export default async function Home() {
-  const { profile, skills, projects, stats, sections } = await getSiteData();
-
+function Timeline({ id, title, entries }) {
+  if (!entries.length) return null;
   return (
-    <>
+    <section className="timeline" id={id} aria-label={title}>
+      <h2>{title}</h2>
+      <ol>
+        {entries.map((item) => (
+          <li key={item.title + item.start + item.organization}>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.organization}</p>
+              {item.detail && <p className="achievement">{item.detail}</p>}
+            </div>
+            <span className="mono">
+              {item.start} – {item.end}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export default async function Home() {
+  const site = await getPortfolio();
+  const { profile, projects, career } = site;
+  return (
+    <div id="top">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-
-      <div aria-hidden="true" className="grid-backdrop" />
-
-      <span id="top" />
-      <Chrome sections={sections} projects={projects} profile={profile} />
-
-      <main id="main" className="mx-auto w-full max-w-4xl px-5 sm:px-8">
-        <Hero profile={profile} stats={stats} />
-
-        {sections.map((section, i) => (
-          <Section
-            key={section.id}
-            id={section.id}
-            index={i + 1}
-            label={section.label}
-          >
-            {section.id === "about" && <About profile={profile} />}
-            {section.id === "skills" && <Skills groups={skills} />}
-            {section.id === "work" && <Work projects={projects} />}
-            {section.id === "contact" && <Contact profile={profile} />}
-          </Section>
-        ))}
-
-        <SiteFooter profile={profile} />
+      <Chrome sections={site.sections} projects={projects} profile={profile} />
+      <main className="wrap" id="main">
+        <Hero profile={profile} />
+        <Work projects={projects} github={profile.socials.github} />
+        <Timeline
+          id="experience"
+          title="Experience"
+          entries={career.experience}
+        />
+        <Timeline id="education" title="Education" entries={career.education} />
       </main>
-    </>
+      <Contact profile={profile} />
+    </div>
   );
 }
