@@ -55,6 +55,7 @@ export default function RouteMark() {
   }
   return (
     <figure
+      id="route-simulation"
       className="simulation"
       data-alert={alert}
       aria-label="Interactive route simulation"

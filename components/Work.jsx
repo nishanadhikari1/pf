@@ -1,8 +1,54 @@
 import { ArrowUpRight } from "lucide-react";
 
+// Branch the same strand motif as the interactive mark into alternate paths.
+function RoutingArt() {
+  return (
+    <div className="art tone-1" aria-hidden="true">
+      <svg
+        viewBox="0 0 600 348"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      >
+        <g>
+          {Array.from({ length: 21 }, (_, i) => (
+            <path
+              key={i}
+              d={`M 52 174 C 128 ${60 + 6 * i} 173 ${288 - 6 * i} 236 174`}
+            />
+          ))}
+          {[-1, 0, 1].map((branch) => (
+            <g key={branch} style={{ animation: "none" }}>
+              {Array.from({ length: 21 }, (_, i) => {
+                const offset = (i - 10) * 3;
+                const end = 174 + branch * 106;
+                return (
+                  <path
+                    key={i}
+                    d={`M 236 174 C 299 ${174 + branch * 70 + offset * 2} 354 ${end + branch * offset * 2} 412 ${end + offset} S 510 ${end - offset * 2} 548 ${end}`}
+                  />
+                );
+              })}
+              <circle
+                cx="548"
+                cy={174 + branch * 106}
+                r="6"
+                fill="currentColor"
+              />
+            </g>
+          ))}
+          <circle cx="52" cy="174" r="6" fill="currentColor" />
+          <circle cx="236" cy="174" r="8" fill="currentColor" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 // Project identity stays stable across re-ranking. Folder count modulates
 // the tilt and language count changes the spacing of the contour lines.
 function Artwork({ project }) {
+  if (project.id === "bgp") return <RoutingArt />;
   const id = project.id;
   const spread = (project.art?.languages || 2) % 8;
   const depth = (project.art?.branches || 3) % 9;
@@ -98,16 +144,16 @@ export default function Work({ projects, github }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          All on GitHub <ArrowUpRight size={17} />
+          GitHub profile <ArrowUpRight size={17} />
         </a>
       </div>
       {projects.map((project, index) => (
-        <article key={project.id} className="project">
+        <article id={"work-" + project.id} key={project.id} className="project">
           <Artwork project={project} />
           <div className="project-copy">
             <div className="mono">
-              0{index + 1} <i />{" "}
-              {project.team ? "Team project" : project.category}
+              0{index + 1} <i /> {project.category}
+              {project.team && " · Team project"}
             </div>
             <h3>{project.title}</h3>
             <p>{project.description}</p>
@@ -116,15 +162,21 @@ export default function Work({ projects, github }) {
                 <li key={t}>{t}</li>
               ))}
             </ul>
-            <a
-              className="out"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={project.href}
-              aria-label={"View source for " + project.title}
-            >
-              View source <ArrowUpRight size={17} />
-            </a>
+            {project.href ? (
+              <a
+                className="out"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={project.href}
+                aria-label={"View source for " + project.title}
+              >
+                View source <ArrowUpRight size={17} />
+              </a>
+            ) : (
+              <a className="out interactive" href="#route-simulation">
+                Try the route simulation <ArrowUpRight size={17} />
+              </a>
+            )}
           </div>
         </article>
       ))}

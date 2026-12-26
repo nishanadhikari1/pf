@@ -13,10 +13,7 @@ export default function Hero({ profile }) {
           {last.join(" ")}
           <span>.</span>
         </h1>
-        <p>
-          I build real-time systems, network security tools, and neural networks
-          from scratch.
-        </p>
+        <p>{profile.tagline}</p>
         <div className="actions">
           <a className="primary" href="#work">
             View work <ArrowDown size={18} />

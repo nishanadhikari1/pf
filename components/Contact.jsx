@@ -14,9 +14,8 @@ export default function Contact({ profile }) {
             </a>
           </div>
           <p>
-            I’m based in {profile.location}. I’m always happy to talk about
-            systems programming, machine learning, or a project we could build
-            together.
+            I’m based in {profile.location}. If you’re working on developer
+            tools, networking, or backend systems, I’d love to hear from you.
           </p>
         </div>
         <div className="foot">

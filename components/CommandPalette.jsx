@@ -37,7 +37,7 @@ function buildCommands({ sections, projects, profile }) {
       hint: p.category,
       group: "Projects",
       Icon: FolderOpen,
-      run: openUrl(p.href),
+      run: p.href ? openUrl(p.href) : goto("work-" + p.id),
     })),
     {
       id: "resume",

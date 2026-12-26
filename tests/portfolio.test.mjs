@@ -5,6 +5,7 @@ import {
   eligible,
   evaluate,
   selectProjects,
+  portfolioProjects,
   defaults,
 } from "../lib/selection.mjs";
 import { refreshProjects } from "../lib/github.js";
@@ -105,12 +106,15 @@ test("a tested collaboration displaces a high-commit repository", () => {
   assert.equal(result[0].id, 4);
 });
 test("separate copies and name variants cannot take two slots", () => {
-  const rows = ["ANN-in-C", "ANN_IN_C"].map((name, i) =>
+  const rows = ["chat-room", "Chat_Room"].map((name, i) =>
     evaluate({ ...base, repo: { ...repo, name, id: 1 + i } }),
   );
   const result = selectProjects(rows, []);
   assert.equal(result.length, 3);
-  assert.equal(result.filter((p) => p.name.startsWith("ANN")).length, 1);
+  assert.equal(
+    result.filter((p) => p.name.toLowerCase().startsWith("chat")).length,
+    1,
+  );
 });
 test("on partial failure retain the last trio unless a repo is now private", async (t) => {
   const projects = defaults.slice(0, 3);
@@ -169,4 +173,49 @@ test("a team project can be discovered by a public merged PR", async (t) => {
   assert(result.complete);
   assert.equal(result.projects[0].href, "https://github.com/team/tool");
   assert(result.projects[0].team);
+});
+
+test("an old ML selection cannot reappear in the fallback after a failed refresh", () => {
+  const stale = [
+    { name: "ANN_IN_C", id: 750930488 },
+    { name: "Volt_Vision", id: 750927124 },
+    { name: "ANN-in-C", id: 672569336 },
+  ];
+  const result = selectProjects([], stale, new Set(), false);
+  assert.deepEqual(
+    result.map((p) => p.name),
+    ["nids", "Chat-Room", "test-api"],
+  );
+  assert(!eligible({ ...repo, topics: ["machine-learning"] }, new Set()));
+  assert(
+    !evaluate({
+      ...base,
+      repo: { ...repo, description: "A neural network in Go" },
+    }),
+  );
+  assert(
+    eligible(
+      { ...repo, id: 1129096667, language: "Jupyter Notebook", name: "nids" },
+      new Set(),
+    ),
+  );
+});
+test("feature three software repositories and a separate BGP simulation without a source link", () => {
+  const publicRows = defaults.map((p) =>
+    evaluate({
+      ...base,
+      repo: { ...repo, ...p, full_name: "sample/" + p.name },
+    }),
+  );
+  const projects = portfolioProjects(selectProjects(publicRows, []));
+  assert.deepEqual(
+    projects.map((p) => p.name),
+    ["nids", "bgp", "Chat-Room", "test-api"],
+  );
+  assert.equal(projects[1].href, undefined);
+  assert.equal(projects.filter((p) => p.href).length, 3);
+  assert.doesNotMatch(
+    JSON.stringify(projects),
+    /neural network|machine learning|backpropagation|XGBoost/i,
+  );
 });
